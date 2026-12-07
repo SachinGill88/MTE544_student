@@ -13,8 +13,8 @@ class mecanum_kinematics:
 
         # TODO Part 1: Complete the missing parts
         self.r=wheel_radius
-        self.lx=...
-        self.ly=...
+        self.lx=lx
+        self.ly=ly
         self.max_wheel_speed=max_wheel_speed
 
 
@@ -22,7 +22,12 @@ class mecanum_kinematics:
     def inverse_kinematics(self, vx, vy, w):
         # TODO Part 1: implement the inverse kinematics
         # (body twist -> wheel angular velocities in order).
-        return ...
+        w_fl = (vx - self.ly * w - vy - self.lx * w) / self.r
+        w_fr = (vx + self.ly * w + vy + self.lx * w) / self.r
+        w_rl = (vx - self.ly * w + vy - self.lx * w) / self.r
+        w_rr = (vx + self.ly * w - vy + self.lx * w) / self.r
+        wheel_speeds = [w_fl, w_fr, w_rl, w_rr]
+        return wheel_speeds
 
 
     # Scale ALL the wheels by the same factor so that the fastest one respects
@@ -53,6 +58,7 @@ if __name__=="__main__":
         print("TODO Part 1: complete mecanum_kinematics in kinematics.py (lx, ly, inverse_kinematics())")
     else:
         for name, twist in [("forward", (0.3, 0, 0)), ("strafe left", (0, 0.3, 0)),
-                            ("turn CCW", (0, 0, 1.0)), ("combined", (0.2, -0.1, 0.5))]:
+                            ("turn CCW", (0, 0, 1.0)), ("combined", (0.4, -0.2, 1.0))]:
             wheels=kin.inverse_kinematics(*twist)
+            print(f"Testing Saturation:{kin.saturate(kin.inverse_kinematics(0.4,-0.2,1.0))}")
             print(f"{name:12s} twist (vx, vy, w) = {twist} -> wheels [fl, fr, rl, rr] (rad/s) = {np.round(wheels, 3)}")
